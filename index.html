@@ -54,16 +54,19 @@
       'Era/Economic': { label: 'Era / Economic', bg: 'bg-teal-950/80', border: 'border-teal-600', badge: 'bg-teal-900/60 text-teal-300 border-teal-700', highlight: 'bg-teal-950/30 border-teal-800/40' },
       Building: { label: 'Building', bg: 'bg-blue-950/80', border: 'border-blue-600', badge: 'bg-blue-900/60 text-blue-300 border-blue-700', highlight: 'bg-blue-950/30 border-blue-800/40' },
       Transfer: { label: 'Transfer', bg: 'bg-indigo-950/80', border: 'border-indigo-600', badge: 'bg-indigo-900/60 text-indigo-300 border-indigo-700', highlight: 'bg-indigo-950/30 border-indigo-800/40' },
-      Skirmish: { label: 'Skirmish', bg: 'bg-orange-950/80', border: 'border-orange-600', badge: 'bg-orange-900/60 text-orange-300 border-orange-700', highlight: 'bg-orange-950/30 border-orange-800/40' },
+      Battle: { label: 'Battle', bg: 'bg-orange-950/80', border: 'border-orange-600', badge: 'bg-orange-900/60 text-orange-300 border-orange-700', highlight: 'bg-orange-950/30 border-orange-800/40' },
+      Skirmish: { label: 'Battle', bg: 'bg-orange-950/80', border: 'border-orange-600', badge: 'bg-orange-900/60 text-orange-300 border-orange-700', highlight: 'bg-orange-950/30 border-orange-800/40' },
+      Uprising: { label: 'Uprising', bg: 'bg-yellow-950/80', border: 'border-yellow-600', badge: 'bg-yellow-900/60 text-yellow-300 border-yellow-700', highlight: 'bg-yellow-950/30 border-yellow-800/40' },
       Event: { label: 'Event', bg: 'bg-stone-900/90', border: 'border-stone-600', badge: 'bg-stone-800 text-stone-300 border-stone-600', highlight: 'bg-stone-900/40 border-stone-700/40' },
       Raid: { label: 'Raid', bg: 'bg-fuchsia-950/80', border: 'border-fuchsia-600', badge: 'bg-fuchsia-900/60 text-fuchsia-300 border-fuchsia-700', highlight: 'bg-fuchsia-950/30 border-fuchsia-800/40' },
       Settled: { label: 'Settled', bg: 'bg-lime-950/80', border: 'border-lime-600', badge: 'bg-lime-900/60 text-lime-300 border-lime-700', highlight: 'bg-lime-950/30 border-lime-800/40' },
       Claim: { label: 'Claim', bg: 'bg-sky-950/80', border: 'border-sky-600', badge: 'bg-sky-900/60 text-sky-300 border-sky-700', highlight: 'bg-sky-950/30 border-sky-800/40' },
-      'Surrender/Loss': { label: 'Surrender / Loss', bg: 'bg-zinc-950/80', border: 'border-zinc-600', badge: 'bg-zinc-900/60 text-zinc-300 border-zinc-700', highlight: 'bg-zinc-950/30 border-zinc-700/40' },
+      'Surrender/Abandon': { label: 'Surrender / Abandon', bg: 'bg-zinc-950/80', border: 'border-zinc-600', badge: 'bg-zinc-900/60 text-zinc-300 border-zinc-700', highlight: 'bg-zinc-950/30 border-zinc-700/40' },
+      'Surrender/Loss': { label: 'Surrender / Abandon', bg: 'bg-zinc-950/80', border: 'border-zinc-600', badge: 'bg-zinc-900/60 text-zinc-300 border-zinc-700', highlight: 'bg-zinc-950/30 border-zinc-700/40' },
       Purchase: { label: 'Purchase', bg: 'bg-emerald-900/80', border: 'border-emerald-500', badge: 'bg-emerald-800/60 text-emerald-200 border-emerald-600', highlight: 'bg-emerald-900/30 border-emerald-700/40' },
     };
 
-    const MILITARY_CATEGORIES = ['War', 'Invasion', 'Skirmish', 'Raid', 'Civil War'];
+    const MILITARY_CATEGORIES = ['War', 'Invasion', 'Battle', 'Skirmish', 'Raid', 'Civil War', 'Uprising'];
     const POSSESSIVE_CATEGORIES = ['Transfer', 'Purchase', 'Claim', 'Settled'];
 
     const INITIAL_COUNTRIES = [
@@ -110,10 +113,14 @@
         <div className="relative" ref={wrapperRef}>
           <div
             onClick={() => setIsOpen(!isOpen)}
-            className="w-full bg-slate-950 border border-slate-800 rounded px-3 py-2 text-sm text-slate-200 cursor-pointer flex justify-between items-center"
+            className="w-full bg-slate-950 border border-slate-800 rounded px-3 py-2 text-sm text-slate-200 cursor-pointer flex justify-between items-center gap-2"
           >
-            <span>{selectedCountry ? selectedCountry.name : placeholder}</span>
-            <span className="text-xs text-slate-400">▼</span>
+            <span className="truncate">
+              {selectedCountry
+                ? `${selectedCountry.name} — Part Of: ${selectedCountry.continent || 'Global'}`
+                : placeholder}
+            </span>
+            <span className="text-xs text-slate-400 shrink-0">▼</span>
           </div>
 
           {isOpen && (
@@ -140,9 +147,10 @@
                         setIsOpen(false);
                         setSearchTerm('');
                       }}
-                      className={`px-3 py-2 text-sm cursor-pointer hover:bg-slate-800 flex justify-between items-center ${value === c.id ? 'bg-emerald-950/60 text-emerald-300 font-medium' : 'text-slate-200'}`}
+                      className={`px-3 py-2 text-sm cursor-pointer hover:bg-slate-800 flex justify-between items-center gap-2 ${value === c.id ? 'bg-emerald-950/60 text-emerald-300 font-medium' : 'text-slate-200'}`}
                     >
-                      <span>{c.name}</span>
+                      <span className="font-medium">{c.name}</span>
+                      <span className="text-[11px] text-slate-400 truncate">Part Of: {c.continent || 'Global'}</span>
                     </div>
                   ))
                 )}
@@ -153,7 +161,7 @@
       );
     }
 
-    // Fully Working Interactive Globe Canvas Component
+    // Working Interactive Globe Canvas Component
     function GlobeCanvas({ country }) {
       const canvasRef = useRef(null);
       const [rotation, setRotation] = useState(0);
@@ -185,7 +193,7 @@
           ctx.stroke();
           ctx.closePath();
 
-          // Draw grid lines
+          // Draw latitude/longitude lines
           ctx.strokeStyle = '#1e293b';
           ctx.lineWidth = 1;
           for (let i = -2; i <= 2; i++) {
@@ -204,7 +212,6 @@
             const z = Math.sin(phi) * Math.sin(theta);
 
             if (z > -0.3) {
-              // Glowing Pin Marker
               ctx.beginPath();
               ctx.arc(x, y, 6, 0, Math.PI * 2);
               ctx.fillStyle = '#10b981';
@@ -291,9 +298,7 @@
         return localStorage.getItem('world_history_last_country') || '';
       });
 
-      // Viewer state
       const [viewerCountryId, setViewerCountryId] = useState(() => countries[0]?.id || '');
-      // Admin dashboard selected country filter ('ALL' or specific country ID)
       const [adminSelectedCountry, setAdminSelectedCountry] = useState('ALL');
 
       useEffect(() => {
@@ -307,7 +312,8 @@
       const [sortAscending, setSortAscending] = useState(true);
 
       const [isModalOpen, setIsModalOpen] = useState(false);
-      const [isAddingCountry, setIsAddingCountry] = useState(false);
+      const [isCountryModalOpen, setIsCountryModalOpen] = useState(false);
+      const [editingCountryId, setEditingCountryId] = useState(null);
       const [editingItem, setEditingItem] = useState(null);
 
       const [formData, setFormData] = useState({
@@ -324,7 +330,7 @@
         customerId: '',
       });
 
-      const [newCountry, setNewCountry] = useState({ name: '', era: 'Present', continent: '', lat: 0, lng: 0 });
+      const [countryForm, setCountryForm] = useState({ name: '', era: 'Present', continent: '', lat: 0, lng: 0 });
 
       const sortedCountriesAlphabetical = useMemo(() => {
         return [...countries].sort((a, b) => a.name.localeCompare(b.name));
@@ -365,19 +371,20 @@
 
       const openAddModal = () => {
         setEditingItem(null);
-        const defaultCountry = 
+        const defaultCountry =
+          (adminSelectedCountry !== 'ALL' && adminSelectedCountry) ||
           (lastUsedCountryId && countries.some(c => c.id === lastUsedCountryId) && lastUsedCountryId) ||
-          (viewerCountryId) ||
+          viewerCountryId ||
           (countries[0]?.id || '');
 
-        setFormData({ 
-          countryId: defaultCountry, 
-          title: '', 
-          yearStart: '', 
-          yearEnd: '', 
-          category: 'War', 
-          type: 'Event', 
-          description: '', 
+        setFormData({
+          countryId: defaultCountry,
+          title: '',
+          yearStart: '',
+          yearEnd: '',
+          category: 'War',
+          type: 'Event',
+          description: '',
           tags: '',
           outcome: '',
           aggressorId: '',
@@ -442,29 +449,55 @@
         }
       };
 
-      const handleAddCountry = (e) => {
+      const openAddCountryModal = () => {
+        setEditingCountryId(null);
+        setCountryForm({ name: '', era: 'Present', continent: '', lat: 0, lng: 0 });
+        setIsCountryModalOpen(true);
+      };
+
+      const openEditCountryModal = (country, e) => {
+        e.stopPropagation();
+        setEditingCountryId(country.id);
+        setCountryForm({
+          name: country.name,
+          era: country.era || 'Present',
+          continent: country.continent || '',
+          lat: typeof country.lat === 'number' ? country.lat : 0,
+          lng: typeof country.lng === 'number' ? country.lng : 0,
+        });
+        setIsCountryModalOpen(true);
+      };
+
+      const handleSaveCountry = (e) => {
         e.preventDefault();
-        if (!newCountry.name) return;
-        const newId = 'c_' + Date.now();
-        setCountries([...countries, { 
-          id: newId, 
-          name: newCountry.name, 
-          era: newCountry.era, 
-          continent: newCountry.continent || 'Global',
-          lat: parseFloat(newCountry.lat) || 0,
-          lng: parseFloat(newCountry.lng) || 0
-        }]);
-        setIsAddingCountry(false);
-        setNewCountry({ name: '', era: 'Present', continent: '', lat: 0, lng: 0 });
+        if (!countryForm.name) return;
+
+        const payload = {
+          name: countryForm.name,
+          era: countryForm.era,
+          continent: countryForm.continent || 'Global',
+          lat: parseFloat(countryForm.lat) || 0,
+          lng: parseFloat(countryForm.lng) || 0,
+        };
+
+        if (editingCountryId) {
+          setCountries(countries.map((c) => (c.id === editingCountryId ? { ...c, ...payload } : c)));
+        } else {
+          setCountries([...countries, { id: 'c_' + Date.now(), ...payload }]);
+        }
+        setIsCountryModalOpen(false);
+        setEditingCountryId(null);
+        setCountryForm({ name: '', era: 'Present', continent: '', lat: 0, lng: 0 });
       };
 
       const handleDeleteCountry = (countryId, countryName, e) => {
         e.stopPropagation();
         if (confirm(`Are you sure you want to delete "${countryName}"? This will also remove all associated timeline events and periods.`)) {
-          setCountries(countries.filter((c) => c.id !== countryId));
+          const remaining = countries.filter((c) => c.id !== countryId);
+          setCountries(remaining);
           setEvents(events.filter((ev) => ev.countryId !== countryId));
-          if (viewerCountryId === countryId && countries.length > 1) {
-            setViewerCountryId(countries.find(c => c.id !== countryId)?.id || '');
+          if (viewerCountryId === countryId) {
+            setViewerCountryId(remaining[0]?.id || '');
           }
           if (adminSelectedCountry === countryId) {
             setAdminSelectedCountry('ALL');
@@ -472,30 +505,42 @@
         }
       };
 
-      // Viewer timeline computation
+      // Viewer timeline computation with proportional sizes & overlap detection
       const viewerEvents = useMemo(() => {
         const targetCountryEvents = events
           .filter(ev => ev.countryId === viewerCountryId)
           .sort((a, b) => (sortAscending ? a.yearStart - b.yearStart : b.yearStart - a.yearStart));
 
         return targetCountryEvents.map((ev, idx, arr) => {
-          const duration = ev.yearEnd !== null && !isNaN(ev.yearEnd) ? Math.max(1, Math.abs(ev.yearEnd - ev.yearStart)) : 1;
-          const proportionalHeight = Math.min(Math.max(duration * 4, 32), 240);
+          const start = Number(ev.yearStart);
+          const end = ev.yearEnd !== null && ev.yearEnd !== '' && !isNaN(ev.yearEnd) ? Number(ev.yearEnd) : start;
+          const minYear = Math.min(start, end);
+          const maxYear = Math.max(start, end);
+          const duration = Math.max(1, maxYear - minYear + (ev.yearEnd !== null ? 1 : 0));
 
-          let gapPx = 30;
+          // Proportional entry length: scales directly with duration (10x longer duration -> ~10x larger span)
+          const proportionalHeight = Math.min(Math.max(duration * 12, 56), 480);
+
+          // Find any other entries in this timeline whose year span overlaps with this entry
+          const overlappingItems = targetCountryEvents.filter((other) => {
+            if (other.id === ev.id) return false;
+            const oStart = Number(other.yearStart);
+            const oEnd = other.yearEnd !== null && other.yearEnd !== '' && !isNaN(other.yearEnd) ? Number(other.yearEnd) : oStart;
+            const oMin = Math.min(oStart, oEnd);
+            const oMax = Math.max(oStart, oEnd);
+            return minYear <= oMax && maxYear >= oMin;
+          });
+
+          let gapPx = 24;
           if (idx > 0) {
             const prevYear = arr[idx - 1].yearStart;
-            const yearDiff = Math.abs(ev.yearStart - prevYear);
-            gapPx = Math.min(Math.max(Math.sqrt(yearDiff) * 8, 20), 180);
+            const yearDiff = Math.abs(start - prevYear);
+            gapPx = overlappingItems.length > 0 ? 14 : Math.min(Math.max(Math.sqrt(yearDiff) * 7, 16), 140);
           }
 
-          return { ...ev, proportionalHeight, gapPx };
+          return { ...ev, proportionalHeight, gapPx, overlappingItems };
         });
       }, [events, viewerCountryId, sortAscending]);
-
-      const viewerActivePeriods = useMemo(() => {
-        return viewerEvents.filter(item => item.type === 'Period' && item.yearEnd !== null);
-      }, [viewerEvents]);
 
       const selectedViewerCountryObj = countries.find(c => c.id === viewerCountryId);
 
@@ -511,7 +556,7 @@
           {/* Aesthetic Title and Central Edit Button Header */}
           <header className="flex flex-col items-center justify-center border-b border-slate-800 pb-8 mb-8 gap-6 text-center">
             <div>
-              <h1 className="text-4xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 drop-shadow-sm">
+              <h1 className="text-4xl sm:text-5xl font-serif font-bold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-emerald-200 to-cyan-200 drop-shadow">
                 Chronicles of World History
               </h1>
             </div>
@@ -530,7 +575,7 @@
                     onClick={() => setShowLoginModal(true)}
                     className="px-6 py-2.5 bg-amber-600 hover:bg-amber-500 text-white text-sm font-bold rounded-xl shadow-lg shadow-amber-950/50 transition transform hover:scale-105"
                   >
-                    🔒 Edit Timeline (Login)
+                    🔒 Edit Timeline
                   </button>
                 )
               ) : (
@@ -538,7 +583,7 @@
                   onClick={() => setViewMode('viewer')}
                   className="px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold rounded-xl shadow-lg shadow-blue-950/50 transition transform hover:scale-105"
                 >
-                  👁️ Switch to Timeline Viewer
+                  👁️ Back to Viewer
                 </button>
               )}
             </div>
@@ -560,7 +605,7 @@
                           countries={countries}
                           value={viewerCountryId}
                           onChange={(id) => setViewerCountryId(id)}
-                          placeholder="Select Country..."
+                          placeholder="Select Country"
                         />
                       </div>
                       <button
@@ -574,7 +619,7 @@
 
                   <div className="flex flex-wrap items-center gap-4 pt-2">
                     <span className="text-xs text-slate-400">
-                      Region: <strong className="text-slate-200">{selectedViewerCountryObj?.continent || 'Global'}</strong>
+                      Part Of: <strong className="text-slate-200">{selectedViewerCountryObj?.continent || 'Global'}</strong>
                     </span>
                     <button
                       onClick={() => setSortAscending(!sortAscending)}
@@ -597,28 +642,27 @@
                   <h3 className="text-2xl font-black text-white tracking-wide">
                     {selectedViewerCountryObj?.name || 'Selected Nation'}
                   </h3>
-                  <span className="text-xs font-mono text-emerald-400 mt-1 font-semibold">
-                    {viewerEvents.length} item{viewerEvents.length !== 1 ? 's' : ''} recorded
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    Part Of: <span className="text-slate-200 font-medium">{selectedViewerCountryObj?.continent || 'Global'}</span>
+                  </p>
+                  <span className="text-xs font-mono text-emerald-400 mt-1.5 font-semibold">
+                    {viewerEvents.length} item{viewerEvents.length !== 1 ? 's' : ''}
                   </span>
                 </div>
 
                 {viewerEvents.length === 0 ? (
                   <div className="text-center py-20 text-slate-500">
-                    No historical events recorded for {selectedViewerCountryObj?.name}. Switch to Edit mode to add some!
+                    No historical events recorded for {selectedViewerCountryObj?.name}.
                   </div>
                 ) : (
                   <div className="relative border-l-2 border-slate-700 ml-6 pl-8 space-y-4">
                     {viewerEvents.map((ev, idx) => {
                       const catStyle = CATEGORIES[ev.category] || CATEGORIES.War;
-                      const isPeriod = ev.type === 'Period' || ev.yearEnd !== null;
-
-                      const overlappingPeriods = viewerActivePeriods.filter(
-                        (p) => p.id !== ev.id && ev.yearStart >= p.yearStart && ev.yearStart <= p.yearEnd
-                      );
-
                       const hostCountryName = selectedViewerCountryObj?.name || 'Country';
                       const aggressorObj = countries.find(c => c.id === ev.aggressorId);
                       const customerObj = countries.find(c => c.id === ev.customerId);
+                      const hasEndDate = ev.yearEnd !== null && ev.yearEnd !== '' && !isNaN(ev.yearEnd) && Number(ev.yearEnd) !== Number(ev.yearStart);
+                      const hasOverlap = ev.overlappingItems.length > 0;
 
                       return (
                         <div
@@ -626,38 +670,29 @@
                           style={{ marginTop: idx === 0 ? '0px' : `${ev.gapPx}px` }}
                           className="relative transition-all"
                         >
-                          {overlappingPeriods.map((period) => {
-                            const pStyle = CATEGORIES[period.category] || CATEGORIES['Era/Economic'];
-                            return (
-                              <div
-                                key={period.id}
-                                className={`absolute -inset-x-4 -inset-y-2 rounded-lg border ${pStyle.highlight} pointer-events-none z-0`}
-                              >
-                                <span className="absolute right-3 top-1 text-[9px] uppercase font-bold tracking-widest text-slate-500">
-                                  Inside Period: {period.title}
-                                </span>
-                              </div>
-                            );
-                          })}
-
                           <div className={`absolute -left-[37px] top-4 w-4 h-4 rounded-full border-2 ${catStyle.border} bg-slate-950 z-10`}></div>
 
                           <div
                             style={{ minHeight: `${ev.proportionalHeight}px` }}
-                            className={`relative z-10 p-5 rounded-xl border ${catStyle.bg} ${catStyle.border} shadow-xl flex flex-col justify-between`}
+                            className={`relative z-10 p-5 rounded-xl border ${catStyle.bg} ${catStyle.border} ${hasOverlap ? 'ring-2 ring-amber-400/50' : ''} shadow-xl flex flex-col justify-between`}
                           >
                             <div>
                               <div className="flex flex-wrap justify-between items-center mb-3 gap-2">
                                 <div className="flex items-center gap-2 flex-wrap">
                                   <span className="text-xs font-mono font-bold bg-slate-900 px-2.5 py-1 rounded border border-slate-700">
                                     {formatYear(ev.yearStart)}
-                                    {ev.yearEnd !== null && ` – ${formatYear(ev.yearEnd)}`}
+                                    {hasEndDate ? ` – ${formatYear(ev.yearEnd)}` : ''}
                                   </span>
                                   <span className={`text-xs px-2.5 py-0.5 rounded-full font-semibold border ${catStyle.badge}`}>
                                     {catStyle.label}
                                   </span>
-                                  
-                                  {/* Dynamic Outcome tag */}
+
+                                  {hasOverlap && (
+                                    <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-amber-950 text-amber-300 border border-amber-600">
+                                      Overlaps with: {ev.overlappingItems.map(o => o.title).join(', ')}
+                                    </span>
+                                  )}
+
                                   {ev.outcome && (
                                     <span className={`text-xs px-2.5 py-0.5 rounded-full font-bold border ${
                                       ev.outcome === 'Win' ? 'bg-emerald-950 text-emerald-300 border-emerald-700' :
@@ -668,14 +703,12 @@
                                     </span>
                                   )}
 
-                                  {/* Aggressor display */}
                                   {aggressorObj && (
                                     <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-orange-950 text-orange-300 border border-orange-700">
                                       Aggressor: {aggressorObj.name}
                                     </span>
                                   )}
 
-                                  {/* Customer display */}
                                   {customerObj && (
                                     <span className="text-xs px-2.5 py-0.5 rounded-full font-bold bg-indigo-950 text-indigo-300 border border-indigo-700">
                                       Customer: {customerObj.name}
@@ -684,7 +717,6 @@
                                 </div>
                               </div>
 
-                              {/* Event Name takes up entire timeline entry header */}
                               <h4 className="text-xl font-extrabold text-white w-full">{ev.title}</h4>
                               {ev.description && <p className="text-slate-300 text-sm mt-2">{ev.description}</p>}
                             </div>
@@ -705,22 +737,21 @@
               <div className="flex flex-col sm:flex-row justify-between items-center bg-slate-900 border border-slate-800 p-4 rounded-xl gap-3">
                 <span className="text-xs sm:text-sm font-semibold text-emerald-400 text-center sm:text-left">🔓 Logged in as Admin</span>
                 <div className="flex flex-wrap justify-center gap-2 w-full sm:w-auto">
-                  <button onClick={() => setIsAddingCountry(true)} className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs rounded-lg border border-slate-700">+ Nation</button>
+                  <button onClick={openAddCountryModal} className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs rounded-lg border border-slate-700">+ Nation</button>
                   <button onClick={openAddModal} className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-lg">+ Item</button>
-                  <button onClick={() => setViewMode('viewer')} className="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs rounded-lg">Viewer</button>
                   <button onClick={handleLogout} className="px-3 py-1.5 bg-red-950/80 hover:bg-red-900 text-red-300 text-xs rounded-lg border border-red-800">Logout</button>
                 </div>
               </div>
 
               {/* Layout */}
               <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-                {/* Nation Roster with Region in Description & Filter */}
+                {/* Nation Roster with Part Of & Edit/Delete */}
                 <div className="lg:col-span-1 bg-slate-900 border border-slate-800 rounded-xl p-4 h-fit space-y-4">
                   <div className="flex justify-between items-center">
                     <h3 className="text-xs font-bold text-slate-300 uppercase tracking-wider">Nations ({countries.length})</h3>
                     {adminSelectedCountry !== 'ALL' && (
-                      <button 
-                        onClick={() => setAdminSelectedCountry('ALL')} 
+                      <button
+                        onClick={() => setAdminSelectedCountry('ALL')}
                         className="text-[10px] text-emerald-400 underline hover:text-emerald-300"
                       >
                         Show All
@@ -734,21 +765,30 @@
                         <div
                           key={c.id}
                           onClick={() => setAdminSelectedCountry(isSelected ? 'ALL' : c.id)}
-                          className={`p-3 rounded-lg border cursor-pointer transition flex justify-between items-center ${
+                          className={`p-3 rounded-lg border cursor-pointer transition flex justify-between items-center gap-2 ${
                             isSelected ? 'bg-emerald-950/60 border-emerald-500' : 'bg-slate-950 border-slate-800 hover:border-slate-700'
                           }`}
                         >
-                          <div>
-                            <div className="text-sm font-semibold text-slate-200">{c.name}</div>
-                            <div className="text-[10px] text-slate-400 mt-0.5">Region: {c.continent || 'Global'}</div>
+                          <div className="min-w-0">
+                            <div className="text-sm font-semibold text-slate-200 truncate">{c.name}</div>
+                            <div className="text-[11px] text-slate-400 mt-0.5 truncate">Part Of: {c.continent || 'Global'}</div>
                           </div>
-                          <button
-                            onClick={(e) => handleDeleteCountry(c.id, c.name, e)}
-                            title="Delete country"
-                            className="hover:bg-red-900/60 text-slate-400 hover:text-red-300 rounded p-1 transition ml-2"
-                          >
-                            ✕
-                          </button>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <button
+                              onClick={(e) => openEditCountryModal(c, e)}
+                              title="Edit nation"
+                              className="hover:bg-slate-800 text-slate-400 hover:text-emerald-300 rounded p-1 text-xs transition"
+                            >
+                              ✎
+                            </button>
+                            <button
+                              onClick={(e) => handleDeleteCountry(c.id, c.name, e)}
+                              title="Delete nation"
+                              className="hover:bg-red-900/60 text-slate-400 hover:text-red-300 rounded p-1 text-xs transition"
+                            >
+                              ✕
+                            </button>
+                          </div>
                         </div>
                       );
                     })}
@@ -778,22 +818,23 @@
                       {adminFilteredEvents.map((ev) => {
                         const country = countries.find((c) => c.id === ev.countryId);
                         const catStyle = CATEGORIES[ev.category] || CATEGORIES.War;
+                        const hasEndDate = ev.yearEnd !== null && ev.yearEnd !== '' && !isNaN(ev.yearEnd) && Number(ev.yearEnd) !== Number(ev.yearStart);
                         return (
-                          <div key={ev.id} className={`p-5 rounded-xl border ${catStyle.bg} ${catStyle.border} shadow-md flex justify-between items-start`}>
-                            <div>
+                          <div key={ev.id} className={`p-5 rounded-xl border ${catStyle.bg} ${catStyle.border} shadow-md flex justify-between items-start gap-3`}>
+                            <div className="w-full">
                               <div className="flex items-center gap-2 mb-1 flex-wrap">
                                 <span className="text-xs font-mono font-bold bg-slate-900 px-2.5 py-1 rounded border border-slate-700">
                                   {formatYear(ev.yearStart)}
-                                  {ev.yearEnd !== null && ` – ${formatYear(ev.yearEnd)}`}
+                                  {hasEndDate ? ` – ${formatYear(ev.yearEnd)}` : ''}
                                 </span>
                                 <span className={`text-xs px-2.5 py-0.5 rounded-full font-semibold border ${catStyle.badge}`}>
                                   {catStyle.label}
                                 </span>
                               </div>
-                              <h4 className="text-lg font-bold text-white mt-1">{ev.title}</h4>
+                              <h4 className="text-lg font-bold text-white mt-1 w-full">{ev.title}</h4>
                               {country && <span className="text-xs text-slate-400">🏛️ {country.name}</span>}
                             </div>
-                            <div className="flex gap-2">
+                            <div className="flex gap-2 shrink-0">
                               <button onClick={() => openEditModal(ev)} className="px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs rounded border border-slate-700">Edit</button>
                               <button onClick={() => handleDeleteItem(ev.id)} className="px-2.5 py-1 bg-red-950 hover:bg-red-900 text-red-300 text-xs rounded border border-red-800">Delete</button>
                             </div>
@@ -920,9 +961,12 @@
                     >
                       <option value="War">War</option>
                       <option value="Invasion">Invasion</option>
+                      <option value="Battle">Battle</option>
+                      <option value="Uprising">Uprising</option>
+                      <option value="Civil War">Civil War</option>
+                      <option value="Raid">Raid</option>
                       <option value="Disaster">Disaster</option>
                       <option value="Founding">Founding</option>
-                      <option value="Civil War">Civil War</option>
                       <option value="Policy">Policy</option>
                       <option value="Treaty">Treaty</option>
                       <option value="Policy/Treaty">Policy / Treaty (Legacy)</option>
@@ -931,12 +975,10 @@
                       <option value="Era/Economic">Era / Economic (Legacy)</option>
                       <option value="Building">Building</option>
                       <option value="Transfer">Transfer</option>
-                      <option value="Skirmish">Skirmish</option>
                       <option value="Event">Event</option>
-                      <option value="Raid">Raid</option>
                       <option value="Settled">Settled</option>
                       <option value="Claim">Claim</option>
-                      <option value="Surrender/Loss">Surrender / Loss</option>
+                      <option value="Surrender/Abandon">Surrender / Abandon</option>
                       <option value="Purchase">Purchase</option>
                     </select>
                   </div>
@@ -1000,32 +1042,58 @@
             </div>
           )}
 
-          {/* Add Country Modal */}
-          {isAddingCountry && (
+          {/* Add / Edit Country Modal */}
+          {isCountryModalOpen && (
             <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
               <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 max-w-md w-full shadow-2xl">
-                <h3 className="text-xl font-bold text-white mb-4">Add Country / Empire</h3>
-                <form onSubmit={handleAddCountry} className="space-y-3">
-                  <input type="text" required placeholder="Country Name" value={newCountry.name} onChange={(e) => setNewCountry({ ...newCountry, name: e.target.value })} className="w-full bg-slate-950 border border-slate-800 rounded px-3 py-2 text-sm text-slate-200" />
-                  <select value={newCountry.era} onChange={(e) => setNewCountry({ ...newCountry, era: e.target.value })} className="w-full bg-slate-950 border border-slate-800 rounded px-3 py-2 text-sm text-slate-200">
-                    <option value="Past">Past</option>
-                    <option value="Present">Present</option>
-                    <option value="Future">Future</option>
-                  </select>
-                  <input type="text" placeholder="Region / Continent" value={newCountry.continent} onChange={(e) => setNewCountry({ ...newCountry, continent: e.target.value })} className="w-full bg-slate-950 border border-slate-800 rounded px-3 py-2 text-sm text-slate-200" />
+                <h3 className="text-xl font-bold text-white mb-4">{editingCountryId ? 'Edit Country / Empire' : 'Add Country / Empire'}</h3>
+                <form onSubmit={handleSaveCountry} className="space-y-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-400 mb-1">Country Name *</label>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Country Name"
+                      value={countryForm.name}
+                      onChange={(e) => setCountryForm({ ...countryForm, name: e.target.value })}
+                      className="w-full bg-slate-950 border border-slate-800 rounded px-3 py-2 text-sm text-slate-200"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-400 mb-1">Era</label>
+                    <select
+                      value={countryForm.era}
+                      onChange={(e) => setCountryForm({ ...countryForm, era: e.target.value })}
+                      className="w-full bg-slate-950 border border-slate-800 rounded px-3 py-2 text-sm text-slate-200"
+                    >
+                      <option value="Past">Past</option>
+                      <option value="Present">Present</option>
+                      <option value="Future">Future</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-400 mb-1">Part Of</label>
+                    <input
+                      type="text"
+                      placeholder="Part Of (e.g. Europe, Roman Empire, Global)"
+                      value={countryForm.continent}
+                      onChange={(e) => setCountryForm({ ...countryForm, continent: e.target.value })}
+                      className="w-full bg-slate-950 border border-slate-800 rounded px-3 py-2 text-sm text-slate-200"
+                    />
+                  </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
                       <label className="block text-[10px] text-slate-400 mb-1">Latitude</label>
-                      <input type="number" step="any" placeholder="e.g. 41.9" value={newCountry.lat} onChange={(e) => setNewCountry({ ...newCountry, lat: e.target.value })} className="w-full bg-slate-950 border border-slate-800 rounded px-3 py-1.5 text-xs text-slate-200" />
+                      <input type="number" step="any" placeholder="e.g. 41.9" value={countryForm.lat} onChange={(e) => setCountryForm({ ...countryForm, lat: e.target.value })} className="w-full bg-slate-950 border border-slate-800 rounded px-3 py-1.5 text-xs text-slate-200" />
                     </div>
                     <div>
                       <label className="block text-[10px] text-slate-400 mb-1">Longitude</label>
-                      <input type="number" step="any" placeholder="e.g. 12.5" value={newCountry.lng} onChange={(e) => setNewCountry({ ...newCountry, lng: e.target.value })} className="w-full bg-slate-950 border border-slate-800 rounded px-3 py-1.5 text-xs text-slate-200" />
+                      <input type="number" step="any" placeholder="e.g. 12.5" value={countryForm.lng} onChange={(e) => setCountryForm({ ...countryForm, lng: e.target.value })} className="w-full bg-slate-950 border border-slate-800 rounded px-3 py-1.5 text-xs text-slate-200" />
                     </div>
                   </div>
                   <div className="flex justify-end gap-2 pt-2">
-                    <button type="button" onClick={() => setIsAddingCountry(false)} className="px-4 py-2 bg-slate-800 text-slate-300 text-xs rounded font-medium">Cancel</button>
-                    <button type="submit" className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs rounded font-semibold">Save Country</button>
+                    <button type="button" onClick={() => setIsCountryModalOpen(false)} className="px-4 py-2 bg-slate-800 text-slate-300 text-xs rounded font-medium">Cancel</button>
+                    <button type="submit" className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs rounded font-semibold">{editingCountryId ? 'Update Country' : 'Save Country'}</button>
                   </div>
                 </form>
               </div>
